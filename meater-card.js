@@ -10,6 +10,7 @@
  *   device_id: abc123…           # optional, picks a specific probe (default: first MEATER probe found)
  *   min: 0                       # optional ring scale
  *   max: 100
+ *   language: nl                 # optional: nl (default), en or de
  *   # optional explicit entities (override auto-discovery):
  *   internal: sensor.meater_probe_xxxx_internal_temperature
  *   ambient: sensor.meater_probe_xxxx_ambient_temperature
@@ -34,14 +35,21 @@
       offline: "Niet verbonden", idle: "Geen kooksessie", elapsed: "Bezig", peak: "Piek",
       not_started: "Niet gestart", configured: "Ingesteld", started: "Bezig", ready_for_resting: "Klaar om te rusten",
       resting: "Rusten", slightly_underdone: "Bijna gaar", finished: "Klaar", slightly_overdone: "Iets te gaar",
-      overcooked: "Te gaar!", no_probe: "Geen MEATER-probe gevonden",
+      overcooked: "Te gaar!", no_probe: "Geen MEATER-probe gevonden", hour: "u",
     },
     en: {
       internal: "Internal", target: "Target", ambient: "Ambient", remaining: "remaining", ready_at: "Ready at",
       offline: "Offline", idle: "No active cook", elapsed: "Running", peak: "Peak",
       not_started: "Not started", configured: "Configured", started: "Started", ready_for_resting: "Ready for resting",
       resting: "Resting", slightly_underdone: "Slightly underdone", finished: "Finished", slightly_overdone: "Slightly overdone",
-      overcooked: "Overcooked!", no_probe: "No MEATER probe found",
+      overcooked: "Overcooked!", no_probe: "No MEATER probe found", hour: "h",
+    },
+    de: {
+      internal: "Kern", target: "Ziel", ambient: "Umgebung", remaining: "verbleibend", ready_at: "Fertig um",
+      offline: "Nicht verbunden", idle: "Kein Garvorgang", elapsed: "Läuft", peak: "Spitze",
+      not_started: "Nicht gestartet", configured: "Eingestellt", started: "Gestartet", ready_for_resting: "Bereit zum Ruhen",
+      resting: "Ruht", slightly_underdone: "Fast gar", finished: "Fertig", slightly_overdone: "Leicht übergart",
+      overcooked: "Übergart!", no_probe: "Keine MEATER-Sonde gefunden", hour: "h",
     },
   };
 
@@ -195,7 +203,7 @@
             { name: "min", selector: { number: { min: -20, max: 100, step: 5, mode: "box", unit_of_measurement: "°" } } },
             { name: "max", selector: { number: { min: 50, max: 400, step: 10, mode: "box", unit_of_measurement: "°" } } },
           ] },
-          { name: "language", selector: { select: { mode: "dropdown", options: [{ value: "nl", label: "Nederlands" }, { value: "en", label: "English" }] } } },
+          { name: "language", selector: { select: { mode: "dropdown", options: [{ value: "nl", label: "Nederlands" }, { value: "en", label: "English" }, { value: "de", label: "Deutsch" }] } } },
           { type: "expandable", name: "", title: "Sensoren handmatig kiezen (optioneel)", icon: "mdi:thermometer-probe", flatten: true, schema: [
             { type: "grid", name: "", flatten: true, schema: [
               { name: "internal", selector: ent }, { name: "target", selector: ent }, { name: "ambient", selector: ent },
@@ -218,7 +226,8 @@
 
     setConfig(config) {
       this._config = { name: "Meater", min: 0, max: 100, ...config };
-      this._lang = (this._config.language || "nl").startsWith("en") ? "en" : "nl";
+      const lang = String(this._config.language || "nl").slice(0, 2).toLowerCase();
+      this._lang = L[lang] ? lang : "nl";
       this._built = false;
     }
 
@@ -314,7 +323,7 @@
       this.$("wrap").className = `wrap st-${key}${active ? " active" : ""}${alert ? " alert" : ""}${probeOnline ? " online" : ""}`;
       this.$("name").textContent = c.name;
       let label = this.t(key);
-      if (raw && stateObj && h.formatEntityState && this._lang === "nl" && !L.nl[raw]) label = h.formatEntityState(stateObj);
+      if (raw && stateObj && h.formatEntityState && !L[this._lang][raw]) label = h.formatEntityState(stateObj);
       this.$("status").textContent = label;
       const cn = S("cook_name");
       this.$("cookname").textContent = cn && !BAD.has(cn.state) ? cn.state : "";
@@ -383,7 +392,7 @@
       const start = ts(S("elapsed"));
       if (start != null) {
         const m = Math.max(0, Math.round((Date.now() - start) / 60000));
-        parts.push([e.elapsed, this.t("elapsed"), m >= 60 ? Math.floor(m / 60) + "u " + (m % 60) + "m" : m + " min"]);
+        parts.push([e.elapsed, this.t("elapsed"), m >= 60 ? Math.floor(m / 60) + this.t("hour") + " " + (m % 60) + "m" : m + " min"]);
       }
       const pk = num(S("peak"));
       if (pk != null) parts.push([e.peak, this.t("peak"), `${Math.round(pk)}°`]);
