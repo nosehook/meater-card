@@ -14,7 +14,7 @@ An animated Lovelace card for **MEATER** wireless meat thermometers in Home Assi
 - MEATER+ block illustration: the probe leaves the block while cooking, and the LED lights up when the probe is online
 - Finds the MEATER sensors automatically, whatever language your entity IDs are in
 - Visual editor: configure the card from the dashboard UI (v1.1.0)
-- Dutch and English labels
+- Dutch, English and German labels
 
 ## Requirements
 
@@ -50,7 +50,7 @@ type: custom:meater-card
 | `name` | `Meater` | Card title |
 | `device_id` | first MEATER probe | Pick a specific probe when you have more than one |
 | `min` / `max` | `0` / `100` | Ring scale in degrees |
-| `language` | `nl` | `nl` or `en` |
+| `language` | `nl` | `nl`, `en` or `de` |
 | `internal`, `ambient`, `target` | auto | Temperature sensors |
 | `cook_state` | auto | Cook state sensor |
 | `remaining` | auto | Time remaining (timestamp sensor) |
